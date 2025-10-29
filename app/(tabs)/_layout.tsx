@@ -1,45 +1,38 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-import { Platform } from 'react-native';
+// app/(tabs)/_layout.tsx
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs, router } from 'expo-router';
+import { useEffect } from 'react';
+import { useAuth } from '../../lib/auth';
 
-import { HapticTab } from '@/components/HapticTab';
-import { IconSymbol } from '@/components/ui/IconSymbol';
-import TabBarBackground from '@/components/ui/TabBarBackground';
-import { Colors } from '@/constants/Colors';
-import { useColorScheme } from '@/hooks/useColorScheme';
+export default function TabsLayout(){
+  const { token, ready } = useAuth();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  useEffect(() => {
+    if (ready && !token) {
+      // si se cierra sesión, te saca del stack de Tabs
+      router.replace('/(auth)/login');
+    }
+  }, [ready, token]);
 
+  // mientras carga el auth no pintes Tabs
+  if (!ready) return null;
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
-        tabBarStyle: Platform.select({
-          ios: {
-            // Use a transparent background on iOS to show the blur effect
-            position: 'absolute',
-          },
-          default: {},
-        }),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
+    <Tabs screenOptions={{ headerTitleAlign:'center' }}>
+      <Tabs.Screen name="expedientes/index" options={{
+        title:'Expedientes',
+        tabBarIcon:({color,size})=><Ionicons name="folder-outline" color={color} size={size}/>
+      }}/>
+      <Tabs.Screen name="expedientes/nuevo" options={{
+        title:'Nuevo',
+        tabBarIcon:({color,size})=><Ionicons name="add-circle-outline" color={color} size={size}/>
+      }}/>
+      <Tabs.Screen name="perfil" options={{
+        title:'Perfil',
+        tabBarIcon:({color,size})=><Ionicons name="person-outline" color={color} size={size}/>
+      }}/>
+      {/* Ocultas de tabs pero navegables */}
+      <Tabs.Screen name="expedientes/[id]" options={{ href:null, title:'Detalle' }}/>
+      <Tabs.Screen name="expedientes/adjuntar" options={{ href:null, title:'Adjuntar' }}/>
     </Tabs>
   );
 }
